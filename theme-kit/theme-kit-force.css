@@ -1,0 +1,105 @@
+/* ------------------------------------------------------------------ theme-kit-force.css
+   OPT-IN chrome retrofit for apps whose colours are hardcoded literals.
+
+   WHY THIS EXISTS: setting palette variables only restyles what already READS them. A project
+   whose CSS says `body{background:#0b1a2b}` keeps that blue no matter which of the 348 themes is
+   selected - the theme appears to do nothing except change the bar. Measured exactly that in
+   LinguaNova after installing the kit.
+
+   This file recolours the COMMON CHROME of an arbitrary page by targeting conventional element
+   roles rather than any one app's class names: page, header, nav, sectioning, cards, inputs,
+   buttons, tables, code/pre, links, scrollbars.
+
+   WHAT IT IS NOT: it cannot know an app's semantic colours. A green "success" badge built from a
+   literal will be repainted as ordinary chrome. That is the honest limit of retrofitting an app
+   you did not write, which is why it is OPT-IN (off by default) rather than always on: an app
+   that properly reads var(--role) needs none of this and must not have its design overwritten.
+
+   It is loaded by the kit only when the user turns on "force", and only styles what the app has
+   not already themed, by using low-specificity selectors plus `!important` on properties an app
+   would not have set from a role variable.
+*/
+
+:root { color-scheme: dark light; }
+
+/* ---- page ---- */
+html, body {
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+/* ---- headings and text ---- */
+h1, h2, h3, h4, h5, h6 { color: var(--text) !important; }
+p, li, td, th, dd, dt, figcaption, label, legend, small, span { color: inherit; }
+a { color: var(--accent) !important; }
+hr { border-color: var(--border) !important; }
+
+/* ---- structural chrome ---- */
+header, footer, nav, aside, main, section, article,
+header *, nav * {
+  border-color: var(--border);
+}
+header, footer, nav, aside {
+  background-color: var(--panel) !important;
+  color: var(--text) !important;
+}
+
+/* ---- the conventional card shapes ---- */
+.card, .panel, .pane, .box, .tile, .widget, .modal, .dropdown, .menu, .popover,
+[class*="card"], [class*="panel"], [class*="pane"] {
+  background-color: var(--panel) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+/* ---- inputs ---- */
+input, select, textarea, button, .btn, [role="button"] {
+  background-color: var(--inset) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+input::placeholder, textarea::placeholder { color: var(--muted) !important; }
+
+/* ---- BUTTONS THAT LOOK PRIMARY KEEP ACCENT ---- */
+button.primary, button[type="submit"], .btn-primary, .primary, [class*="primary"],
+[class*="accent"] {
+  background-color: var(--accent) !important;
+  color: var(--bg) !important;
+  border-color: var(--accent) !important;
+}
+
+/* ---- the SELECTED / active state, which is the thing most often hardcoded ---- */
+[aria-selected="true"], [aria-current="page"], .active, .selected, .current,
+li.active > a, nav button.on, nav a.on {
+  background-color: var(--accent2) !important;
+  color: var(--text) !important;
+  border-color: var(--accent) !important;
+}
+
+/* ---- tables ---- */
+table { border-color: var(--border) !important; }
+th { background-color: var(--inset) !important; color: var(--muted) !important; }
+td { border-color: var(--border) !important; }
+tr:nth-child(even) td { background-color: rgb(var(--inset-rgb) / .35); }
+
+/* ---- code ---- */
+code, pre, kbd, samp {
+  background-color: var(--inset) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+/* ---- status colours, so verdicts track the theme ---- */
+.good, .ok, .success, .up, [class*="positive"] { color: var(--good) !important; }
+.bad, .err, .error, .down, [class*="negative"]    { color: var(--bad) !important; }
+.warn, .warning, [class*="warn"]                  { color: var(--warn) !important; }
+
+/* ---- scrollbars, which otherwise stay the platform default on a dark page ---- */
+* { scrollbar-color: var(--border) var(--panel); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--panel); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ---- a header bar's own stray colours ---- */
+header a, nav a, header span, nav span { color: inherit !important; }

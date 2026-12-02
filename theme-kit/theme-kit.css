@@ -1,0 +1,109 @@
+/* ------------------------------------------------------------------ theme-kit.css
+   Structural CSS for the injected theme bar.
+
+   Every colour here reads a ROLE variable. Two things this file is careful about:
+
+   1. NO SECOND SOURCE OF TRUTH. There is one :root default block, and the runtime overrides it by
+      writing to documentElement's INLINE style - which outranks any stylesheet :root rule, so the
+      "cascade trap" (page's own :root coming later and winning) cannot happen here.
+
+   2. A SELF-REFERENTIAL CUSTOM PROPERTY RESOLVES TO NOTHING. A default block declaring
+      `--text:var(--text)` is a cycle: it computes to no value, and any element that INHERITS its
+      colour then falls back to the browser's own black. So each default below is a LITERAL, never
+      a reference to itself.
+
+   The pattern layer paints through --tk-pattern on a fixed, behind-everything element, tinted by
+   the active theme's roles, so one pattern works in all 348 palettes.
+*/
+:root {
+  /* literals, deliberately - see note 2 */
+  --bg: #0f141b;
+  --panel: #161d27;
+  --inset: #1b2431;
+  --text: #dce6f2;
+  --muted: #8b9bb0;
+  --accent: #4da3ff;
+  --accent2: #2f6fd0;
+  --border: #26313f;
+  --good: #3ddc97;
+  --bad: #ff6b6b;
+  --warn: #ffc857;
+
+  /* channel triplets so tints follow the theme instead of freezing literal channels */
+  --bg-rgb: 15 20 27;
+  --panel-rgb: 22 29 39;
+  --inset-rgb: 27 36 49;
+  --text-rgb: 220 230 242;
+  --muted-rgb: 139 155 176;
+  --accent-rgb: 77 163 255;
+  --accent2-rgb: 47 111 208;
+  --border-rgb: 38 49 63;
+  --good-rgb: 61 220 151;
+  --bad-rgb: 255 107 107;
+  --warn-rgb: 255 200 87;
+
+  --tk-pattern-alpha: 0.5;
+}
+
+/* ---- the pattern layer. Fixed, behind everything, pointer-events off so it never eats clicks. */
+html[data-tk-pattern]:not([data-tk-pattern="none"])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--tk-pattern-alpha, 0.5);
+  background-size: var(--s, 40px) var(--s, 40px);
+}
+/* The pattern's own declarations arrive as an injected rule (see theme-kit.js). This block only
+   provides the positioning, sizing default and opacity. NOTE: it deliberately does NOT read a
+   --tk-pattern variable - a pattern is several declarations, and a custom-property VALUE cannot
+   contain a semicolon, so such a variable would always be empty and never paint. */
+
+/* page content sits above the pattern layer */
+body { position: relative; z-index: 1; }
+
+/* ---- the injected bar */
+#tk-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 12px;
+  margin: 0;
+  background: rgb(var(--panel-rgb) / 0.96);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font: 12px/1.4 "Segoe UI", system-ui, sans-serif;
+  position: relative;
+  z-index: 50;
+}
+#tk-bar .tk-lbl {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  font-size: 10px;
+}
+#tk-bar select,
+#tk-bar input,
+#tk-bar button {
+  background: rgb(var(--inset-rgb) / 1);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 7px;
+  font: inherit;
+  max-width: 220px;
+}
+#tk-bar select:focus,
+#tk-bar input:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+#tk-bar button { cursor: pointer; }
+#tk-bar button:hover { border-color: var(--accent); }
+#tk-bar #tk-search { width: 130px; }
+#tk-bar #tk-alpha { padding: 0; border: 0; background: transparent; width: 90px; }
+#tk-bar .tk-cur {
+  color: var(--accent);
+  font-weight: 600;
+  margin-right: 6px;
+  white-space: nowrap;
+}

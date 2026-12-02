@@ -1,0 +1,5 @@
+# No third-party runtime dependencies: this project uses the Python standard library
+# only. Listed explicitly so a fresh environment can be provisioned reproducibly.
+#
+# Install:  python -m pip install -r requirements.txt
+# (nothing to install)
